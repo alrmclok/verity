@@ -29,7 +29,7 @@ export default function FactRow({ memory: m, source }: { memory: Memory; source:
         >
           <span className={`relative h-7 w-12 rounded-full transition-colors ${on ? "bg-sun-deep" : "bg-line"}`}>
             <span
-              className={`absolute top-0.5 h-6 w-6 rounded-full bg-snow shadow transition-transform ${on ? "translate-x-[22px]" : "translate-x-0.5"}`}
+              className={`absolute left-0.5 top-0.5 h-6 w-6 rounded-full bg-snow shadow transition-transform ${on ? "translate-x-5" : "translate-x-0"}`}
             />
           </span>
         </button>

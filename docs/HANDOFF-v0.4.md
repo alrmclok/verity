@@ -17,6 +17,7 @@ Enter = send / Shift+Enter = new line on desktop, box refocus after sending.
 - API: https://fish.audio/. The key stays server-side in `app/api/tts/route.ts` with its own rate bucket (reuse `lib/ratelimit.ts`); it must never reach the browser.
 - Off by default (setting). Cache audio per message (Dexie blob or Cache API) so replaying is free. Show a toast on failure.
 - Open questions to settle in design: voice model choice, whether a fan voice of a real person is okay to use, cost cap per day.
+- Answer: the verity one, it's already public so I think safe to use. If it got taken then just make it an error so I could change it to other model. Or just make it optional update, not v0.4, so could be skipped.
 
 ## v0.4+ candidates (pick in design, do not build unasked)
 - Incognito chat (no memory extraction for that chat)
