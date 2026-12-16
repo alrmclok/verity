@@ -62,7 +62,7 @@ export default function SettingsView() {
         <p className="mt-1 text-sm">
           Your memories are stored only in this browser. No database anywhere keeps them, and they are included
           in your backup file. To help Verity answer, up to {APP.maxVaultFacts} of your newest turned-on facts are
-          sent to Google Gemini together with each message, and each message is checked there for new facts.
+          sent to the AI together with each message, and each message is checked there for new facts.
           So please don&apos;t put passwords, IDs, health or money details into chats or memories.
         </p>
       </section>
