@@ -1,26 +1,117 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-ink: #16181d;
+  --color-mist: #eef2f6;
+  --color-snow: #ffffff;
+  --color-sun: #ffd21f;
+  --color-sun-deep: #e0a800;
+  --color-muted: #5b6b7c;
+  --color-line: #dde4ec;
+  --color-danger: #b42318;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  height: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-mist);
+  color: var(--color-ink);
+  font-family: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", Nunito, "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+/* Calm scrollbars: slim, invisible until you hover the area (desktop), gone entirely on touch screens.
+   Applies to .calm-scroll areas, code blocks, tables and the message box. */
+.calm-scroll,
+.md pre,
+.md table,
+.md .katex-display,
+textarea {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.calm-scroll:hover,
+.calm-scroll:focus-within,
+.md pre:hover,
+.md table:hover,
+.md .katex-display:hover,
+textarea:hover,
+textarea:focus {
+  scrollbar-color: #b8c4d1 transparent;
+}
+.calm-scroll {
+  overscroll-behavior: contain; /* scrolling inside never drags the page behind it */
+}
+/* Older Safari */
+.calm-scroll::-webkit-scrollbar,
+.md pre::-webkit-scrollbar,
+.md table::-webkit-scrollbar,
+textarea::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.calm-scroll::-webkit-scrollbar-thumb,
+.md pre::-webkit-scrollbar-thumb,
+.md table::-webkit-scrollbar-thumb,
+textarea::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 9999px;
+}
+.calm-scroll:hover::-webkit-scrollbar-thumb,
+.md pre:hover::-webkit-scrollbar-thumb,
+.md table:hover::-webkit-scrollbar-thumb,
+textarea:hover::-webkit-scrollbar-thumb {
+  background: #b8c4d1;
+}
+@media (pointer: coarse) {
+  .calm-scroll,
+  .md pre,
+  .md table,
+  .md .katex-display,
+  textarea {
+    scrollbar-width: none;
+  }
+  .calm-scroll::-webkit-scrollbar,
+  .md pre::-webkit-scrollbar,
+  .md table::-webkit-scrollbar,
+  textarea::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Rendered markdown inside Verity's bubbles */
+.md > * + * { margin-top: 0.6em; }
+.md ul { list-style: disc; padding-left: 1.25rem; }
+.md ol { list-style: decimal; padding-left: 1.25rem; }
+.md li + li { margin-top: 0.2em; }
+.md h1, .md h2, .md h3 { font-weight: 700; }
+.md a { text-decoration: underline; text-underline-offset: 2px; }
+.md code { background: #f1f4f8; padding: 0.1em 0.35em; border-radius: 0.35rem; font-size: 0.9em; }
+.md pre { background: var(--color-ink); color: #f5f7fa; padding: 0.8rem 1rem; border-radius: 0.75rem; overflow-x: auto; }
+.md pre code { background: none; padding: 0; color: inherit; }
+.md table { display: block; overflow-x: auto; }
+.md th, .md td { border: 1px solid var(--color-line); padding: 0.25rem 0.5rem; }
+
+/* Math (KaTeX): wide equations scroll inside the bubble instead of stretching it */
+.md .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.2em 0; }
+.md .katex { font-size: 1.05em; }
+
+@keyframes bob {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.5; }
+  40% { transform: translateY(-4px); opacity: 1; }
+}
+.dot { animation: bob 1s infinite; }
+.dot:nth-child(2) { animation-delay: 0.15s; }
+.dot:nth-child(3) { animation-delay: 0.3s; }
+@media (prefers-reduced-motion: reduce) {
+  .dot { animation: none; }
 }

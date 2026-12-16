@@ -1,0 +1,74 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import Sidebar from "./Sidebar";
+import BackupReminder from "./BackupReminder";
+import VerityFace from "./VerityFace";
+
+/**
+ * The page frame. Pages choose whether they want the sidebar:
+ *   <AppShell>                    chat pages (sidebar + drawer on mobile)
+ *   <AppShell sidebar={false}>    plain pages (about, settings)
+ */
+export default function AppShell({
+  children,
+  sidebar = true,
+}: {
+  children: React.ReactNode;
+  sidebar?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+
+  if (!sidebar) {
+    return (
+      <div className="flex h-dvh flex-col">
+        <header className="flex items-center gap-3 border-b border-line bg-snow px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
+          <Link href="/" className="rounded-full px-3 py-2 font-semibold hover:bg-mist">
+            ← Back to chat
+          </Link>
+        </header>
+        <main className="calm-scroll flex-1 overflow-y-auto">{children}</main>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-dvh overflow-hidden">
+      <aside className="hidden w-72 shrink-0 border-r border-line md:block">
+        <Sidebar />
+      </aside>
+
+      {/* Mobile drawer */}
+      <div className={`fixed inset-0 z-40 md:hidden ${open ? "" : "pointer-events-none"}`}>
+        <div
+          onClick={() => setOpen(false)}
+          className={`absolute inset-0 bg-ink/40 transition-opacity ${open ? "opacity-100" : "opacity-0"}`}
+        />
+        <aside
+          aria-hidden={!open}
+          className={`absolute inset-y-0 left-0 w-[85%] max-w-xs shadow-xl transition-transform ${open ? "translate-x-0" : "-translate-x-full"}`}
+        >
+          <Sidebar onNavigate={() => setOpen(false)} />
+        </aside>
+      </div>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex items-center gap-2 border-b border-line bg-snow px-2 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top))] md:hidden">
+          <button
+            aria-label="Open chats"
+            onClick={() => setOpen(true)}
+            className="h-11 w-11 rounded-full text-xl hover:bg-mist"
+          >
+            ☰
+          </button>
+          <VerityFace size={26} />
+          <span className="font-bold">Verity</span>
+        </header>
+        <main className="min-h-0 flex-1">{children}</main>
+      </div>
+
+      <BackupReminder />
+    </div>
+  );
+}
