@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #16181d;
-  --color-mist: #eef2f6;
-  --color-snow: #ffffff;
-  --color-sun: #ffd21f;
-  --color-sun-deep: #e0a800;
-  --color-muted: #5b6b7c;
-  --color-line: #dde4ec;
-  --color-danger: #b42318;
+  --color-ink: #0d0d0d;       /* Deep neutral black text */
+  --color-mist: #f9f9f9;      /* Soft off-white sidebar / user bubble */
+  --color-snow: #ffffff;      /* Pure white main chat canvas */
+  --color-sun: #ffd21f;       /* Verity's signature lemon-yellow accent */
+  --color-sun-deep: #d9a800;  /* Richer yellow for hover states */
+  --color-muted: #676767;     /* Neutral gray secondary text */
+  --color-line: #e5e5e5;      /* Subtle neutral border */
+  --color-danger: #dc2626;    /* Clean alert red */
 }
 
 html,
