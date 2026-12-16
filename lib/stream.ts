@@ -1,11 +1,17 @@
 import { APP } from "@/config/app";
 import { db, type Message } from "./db";
 import { learnFromMessage } from "./extract";
+import { stripImageTags } from "./chatImages";
 import { newId } from "./id";
+import { toast } from "./toast";
+import { cleanTitle, DEFAULT_TITLE, fallbackTitle } from "./titles";
 import { getVaultForRequest } from "./vault";
 
 // Streaming lives OUTSIDE React, so switching chats mid-reply never loses the answer:
 // text is written into Dexie as it arrives and the UI just live-queries it.
+//
+// PRIVACY NOTE (v0.3): the profile photo is NOT part of any request in this file.
+// Only { role, text } turns and vault fact strings leave the browser.
 const controllers = new Map<string, AbortController>();
 
 export const isStreaming = (chatId: string) => controllers.has(chatId);
@@ -22,7 +28,7 @@ export async function sendMessage(chatId: string, raw: string) {
   const chat = await db.chats.get(chatId);
   await db.chats.update(chatId, {
     updatedAt: now,
-    ...(chat?.title === "New chat" ? { title: text.replace(/\s+/g, " ").slice(0, 40) } : {}),
+    ...(chat?.title === DEFAULT_TITLE ? { title: fallbackTitle(text) } : {}),
   });
   await generateReply(chatId);
 }
@@ -33,6 +39,36 @@ export async function retryLast(chatId: string) {
   const last = await db.messages.where("chatId").equals(chatId).sortBy("createdAt").then((m) => m.at(-1));
   if (last?.role === "model" && last.status === "error") await db.messages.delete(last.id);
   await generateReply(chatId);
+}
+
+/**
+ * After the very first reply, asks Gemini for a short title. Only runs while the chat still has
+ * the "first words" title, so a title the user renamed is never overwritten. Any failure keeps
+ * the first-words title.
+ */
+async function maybeAiTitle(chatId: string, replyText: string) {
+  try {
+    const msgs = await db.messages.where("chatId").equals(chatId).sortBy("createdAt");
+    const users = msgs.filter((m) => m.role === "user");
+    if (users.length !== 1) return;
+    const first = users[0].text;
+    const chat = await db.chats.get(chatId);
+    if (!chat || chat.title !== fallbackTitle(first)) return;
+
+    const res = await fetch("/api/title", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ user: first, reply: replyText }),
+    });
+    if (!res.ok) return;
+    const { title } = (await res.json()) as { title?: string };
+    const clean = cleanTitle(title ?? "");
+    if (!clean) return;
+    const again = await db.chats.get(chatId);
+    if (again && again.title === fallbackTitle(first)) await db.chats.update(chatId, { title: clean });
+  } catch {
+    /* keep the first-words title */
+  }
 }
 
 async function generateReply(chatId: string) {
@@ -85,16 +121,19 @@ async function generateReply(chatId: string) {
     if (!acc.trim()) throw new Error("Verity had no answer. Try rephrasing your message.");
     await db.messages.update(reply.id, { text: acc, status: "done" });
 
-    // Reply finished: learn from the user's last message in the background.
+    // Reply finished: learn from the user's last message and title the chat, both in the background.
     const lastUser = history.at(-1);
     if (lastUser?.role === "user") void learnFromMessage(chatId, lastUser.text);
+    void maybeAiTitle(chatId, stripImageTags(acc));
   } catch (e) {
     const aborted = ctrl.signal.aborted;
+    const message = e instanceof Error ? e.message : "Something went wrong.";
     await db.messages.update(reply.id, {
-      text: aborted ? acc : acc || (e instanceof Error ? e.message : "Something went wrong."),
+      text: aborted ? acc : acc || message,
       status: aborted && acc.trim() ? "done" : "error",
     });
     if (aborted && !acc.trim()) await db.messages.delete(reply.id);
+    if (!aborted) toast(message, "error");
   } finally {
     controllers.delete(chatId);
     await db.chats.update(chatId, { updatedAt: Date.now() });

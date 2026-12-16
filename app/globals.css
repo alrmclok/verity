@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-ink: #0d0d0d;       /* Deep neutral black text */
   --color-mist: #f9f9f9;      /* Soft off-white sidebar / user bubble */
@@ -9,6 +11,30 @@
   --color-muted: #676767;     /* Neutral gray secondary text */
   --color-line: #e5e5e5;      /* Subtle neutral border */
   --color-danger: #dc2626;    /* Clean alert red */
+}
+
+/* Dark mode: the same names, new values. Every bg-/text-/border- utility follows automatically. */
+:root {
+  --code-bg: #f1f4f8;
+  --code-block: #0d0d0d;
+  --code-block-text: #f5f7fa;
+}
+.dark {
+  --color-ink: #ececec;
+  --color-mist: #171717;
+  --color-snow: #212121;
+  --color-sun-deep: #e6b800;
+  --color-muted: #a3a3a3;
+  --color-line: #3a3a3a;
+  --color-danger: #f87171;
+  --code-bg: #2f2f2f;
+  --code-block: #0b0b0b;
+  --code-block-text: #f5f7fa;
+}
+/* Yellow stays yellow in dark mode, so text on it stays dark. */
+.dark .bg-sun,
+.dark [class*="hover:bg-sun"]:hover {
+  color: #0d0d0d;
 }
 
 html,
@@ -95,8 +121,8 @@ textarea:hover::-webkit-scrollbar-thumb {
 .md li + li { margin-top: 0.2em; }
 .md h1, .md h2, .md h3 { font-weight: 700; }
 .md a { text-decoration: underline; text-underline-offset: 2px; }
-.md code { background: #f1f4f8; padding: 0.1em 0.35em; border-radius: 0.35rem; font-size: 0.9em; }
-.md pre { background: var(--color-ink); color: #f5f7fa; padding: 0.8rem 1rem; border-radius: 0.75rem; overflow-x: auto; }
+.md code { background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 0.35rem; font-size: 0.9em; }
+.md pre { background: var(--code-block); color: var(--code-block-text); padding: 0.8rem 1rem; border-radius: 0.75rem; overflow-x: auto; }
 .md pre code { background: none; padding: 0; color: inherit; }
 .md table { display: block; overflow-x: auto; }
 .md th, .md td { border: 1px solid var(--color-line); padding: 0.25rem 0.5rem; }

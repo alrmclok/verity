@@ -5,6 +5,8 @@ import Link from "next/link";
 import Sidebar from "./Sidebar";
 import BackupReminder from "./BackupReminder";
 import VerityFace from "./VerityFace";
+import ToastHost from "./ToastHost";
+import Shortcuts from "./Shortcuts";
 
 /**
  * The page frame. Pages choose whether they want the sidebar:
@@ -29,6 +31,7 @@ export default function AppShell({
           </Link>
         </header>
         <main className="calm-scroll flex-1 overflow-y-auto">{children}</main>
+        <ToastHost />
       </div>
     );
   }
@@ -69,6 +72,8 @@ export default function AppShell({
       </div>
 
       <BackupReminder />
+      <ToastHost />
+      <Shortcuts />
     </div>
   );
 }

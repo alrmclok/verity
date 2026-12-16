@@ -1,4 +1,5 @@
 // Server-only. Talks to Gemini over plain REST, so there is no SDK to keep up to date.
+import { imagePrompt } from "@/lib/chatImages";
 import { VERITY_PROMPT } from "@/persona/verity";
 
 export type Turn = { role: "user" | "model"; text: string };
@@ -8,9 +9,10 @@ export async function streamGemini(turns: Turn[], memories: string[] = []): Prom
   const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   if (!key) return Response.json({ error: "The server has no GEMINI_API_KEY set." }, { status: 500 });
 
+  const base = VERITY_PROMPT + imagePrompt(); // imagePrompt(): the picture tag rules (v0.3.5)
   const system = memories.length
-    ? `${VERITY_PROMPT}\n\nThings you know about the user (they can edit these):\n${memories.map((m) => `- ${m}`).join("\n")}`
-    : VERITY_PROMPT;
+    ? `${base}\n\nThings you know about the user (they can edit these):\n${memories.map((m) => `- ${m}`).join("\n")}`
+    : base;
 
   const upstream = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,

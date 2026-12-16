@@ -6,9 +6,16 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { APP } from "@/config/app";
 import { db } from "@/lib/db";
 import { retryLast, sendMessage, stopStreaming } from "@/lib/stream";
-import Markdown from "./Markdown";
+import { stripImageTags } from "@/lib/chatImages";
+import { toast } from "@/lib/toast";
 import PendingFacts from "./PendingFacts";
+import ReplyBody from "./ReplyBody";
+import UserAvatar from "./UserAvatar";
 import VerityFace from "./VerityFace";
+
+// Desktop = a mouse/trackpad. On phones Enter stays a line break and the box is never auto-focused
+// (that would pop the keyboard up on its own).
+const isDesktop = () => typeof window !== "undefined" && window.matchMedia("(pointer: fine)").matches;
 
 const STARTERS = ["Tell me something fun", "Explain something simply", "Help me plan my week"];
 
@@ -33,6 +40,38 @@ export default function ChatView({ chatId }: { chatId: string }) {
   useEffect(() => {
     if (stick.current) bottom.current?.scrollIntoView({ block: "end" });
   }, [messages.length, last?.text]);
+
+  // A picture finished loading and made the chat taller: keep following the bottom if you were there.
+  useEffect(() => {
+    const onMedia = () => {
+      if (stick.current) bottom.current?.scrollIntoView({ block: "end" });
+    };
+    window.addEventListener("verity-media-loaded", onMedia);
+    return () => window.removeEventListener("verity-media-loaded", onMedia);
+  }, []);
+
+  // Focus the box when you open a chat (desktop only).
+  useEffect(() => {
+    if (isDesktop()) area.current?.focus();
+  }, [chatId, data?.chat?.id]);
+
+  // When a reply ends, the Stop button disappears and focus falls to <body>: put it back in the box.
+  const wasStreaming = useRef(false);
+  useEffect(() => {
+    if (wasStreaming.current && !streaming && isDesktop()) {
+      const a = document.activeElement;
+      if (!a || a === document.body) area.current?.focus();
+    }
+    wasStreaming.current = streaming;
+  }, [streaming]);
+
+  // Esc stops the reply.
+  useEffect(() => {
+    if (!streaming) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && stopStreaming(chatId);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [streaming, chatId]);
 
   useEffect(() => {
     const el = area.current;
@@ -69,6 +108,16 @@ export default function ChatView({ chatId }: { chatId: string }) {
     setShowJump(false);
     setInput("");
     sendMessage(chatId, text);
+    if (isDesktop()) area.current?.focus();
+  }
+
+  async function copy(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast("Copied");
+    } catch {
+      toast("Couldn't copy. Select the text and copy it by hand.", "error");
+    }
   }
 
   return (
@@ -107,14 +156,15 @@ export default function ChatView({ chatId }: { chatId: string }) {
 
             {messages.map((m, i) =>
               m.role === "user" ? (
-                <div key={m.id} className="flex justify-end">
-                  <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-sun px-4 py-2.5">
+                <div key={m.id} className="flex items-start justify-end gap-2">
+                  <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-sun px-4 py-2.5 text-[#0d0d0d]">
                     {m.text}
                   </div>
+                  <UserAvatar size={32} />
                 </div>
               ) : (
                 <div key={m.id} className="flex items-start gap-2">
-                  <VerityFace size={32} thinking={m.status === "streaming" && !m.text} />
+                  <VerityFace size={32} thinking={m.status === "streaming" && !m.text} speaking={m.status === "streaming" && !!m.text} />
                   <div
                     className={`min-w-0 max-w-[85%] rounded-2xl rounded-bl-md border bg-snow px-4 py-2.5 ${m.status === "error" ? "border-danger" : "border-line"}`}
                   >
@@ -129,7 +179,10 @@ export default function ChatView({ chatId }: { chatId: string }) {
                         <p className="text-danger">{m.text}</p>
                         {i === messages.length - 1 && (
                           <button
-                            onClick={() => retryLast(chatId)}
+                            onClick={() => {
+                              retryLast(chatId);
+                              if (isDesktop()) area.current?.focus();
+                            }}
                             className="mt-2 rounded-full bg-sun px-4 py-1.5 text-sm font-semibold hover:bg-sun-deep"
                           >
                             Try again
@@ -137,7 +190,18 @@ export default function ChatView({ chatId }: { chatId: string }) {
                         )}
                       </div>
                     ) : (
-                      <Markdown text={m.text} />
+                      <>
+                        <ReplyBody text={m.text} streaming={m.status === "streaming"} />
+                        <div className="mt-1 flex justify-end">
+                          <button
+                            onClick={() => copy(stripImageTags(m.text))}
+                            aria-label="Copy reply"
+                            className="h-8 rounded-full px-3 text-xs font-semibold text-muted hover:bg-mist"
+                          >
+                            Copy
+                          </button>
+                        </div>
+                      </>
                     )}
                   </div>
                 </div>
@@ -171,8 +235,9 @@ export default function ChatView({ chatId }: { chatId: string }) {
               placeholder="Message Verity"
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
-                const desktop = window.matchMedia("(pointer: fine)").matches;
-                if (e.key === "Enter" && !e.shiftKey && desktop) {
+                // Enter sends, Shift+Enter = new line (desktop). Phones: Enter is always a new line.
+                // isComposing: Enter that confirms an IME word (Japanese etc.) must not send.
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && isDesktop()) {
                   e.preventDefault();
                   submit();
                 }

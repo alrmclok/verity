@@ -39,3 +39,35 @@ export const VAULT = {
   maxPending: 20,
   categories: ["about", "likes", "dislikes", "work", "goals", "habits", "other"],
 } as const;
+
+/** Profile photo (v0.3). Stays in this browser, never sent to the AI. */
+export const AVATAR = {
+  /** Output is a square of this many pixels. */
+  size: 256,
+  /** WebP quality (0 to 1). */
+  quality: 0.85,
+  /** Files bigger than this are refused before decoding. */
+  maxInputMB: 25,
+  /** SVG is deliberately not allowed. */
+  accept: ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"],
+  maxNameChars: 30,
+} as const;
+
+/** Gemini-written chat titles (v0.3). */
+export const TITLE = {
+  maxChars: 40,
+  /** How much of the first exchange the title call sees. */
+  userChars: 300,
+  replyChars: 300,
+} as const;
+
+/** Chat search (v0.3). */
+export const SEARCH = {
+  minChars: 2,
+  debounceMs: 200,
+} as const;
+
+/** Import backup (v0.3). */
+export const IMPORT = {
+  maxFileMB: 50,
+} as const;

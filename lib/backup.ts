@@ -1,13 +1,17 @@
 import { db, setSetting } from "./db";
 
+// Settings that belong to the person (not to this browser's state) and travel with the backup.
+const BACKUP_SETTING_KEYS = ["avatar", "profileName"];
+
 export async function exportBackup() {
   const data = {
     app: "verity-chat",
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
     chats: await db.chats.toArray(),
     messages: await db.messages.toArray(),
     memories: await db.memories.toArray(),
+    settings: await db.settings.where("key").anyOf(BACKUP_SETTING_KEYS).toArray(),
   };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
