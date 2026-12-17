@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLiveQuery } from "dexie-react-hooks";
+import { MoreHorizontal, Pin } from "lucide-react";
 import { db } from "@/lib/db";
 import { createChat, deleteChat, renameChat } from "@/lib/chats";
 import { exportBackup } from "@/lib/backup";
@@ -127,10 +128,12 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                   <Link
                     href={`/chat/${c.id}`}
                     onClick={onNavigate}
-                    className="min-w-0 flex-1 truncate rounded-xl px-3 py-3 hover:bg-mist"
+                    className="flex min-w-0 flex-1 items-center gap-1.5 rounded-xl px-3 py-3 hover:bg-mist"
                   >
-                    {c.pinned === 1 && <span aria-label="Pinned" className="mr-1">📌</span>}
-                    {c.title}
+                    {c.pinned === 1 && (
+                      <Pin aria-label="Pinned" className="h-3.5 w-3.5 shrink-0 text-muted" />
+                    )}
+                    <span className="truncate">{c.title}</span>
                   </Link>
                   <button
                     aria-label={`Options for ${c.title}`}
@@ -139,9 +142,9 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                       setMenuId(menuId === c.id ? null : c.id);
                       setConfirmId(null);
                     }}
-                    className="mr-1 h-10 w-10 shrink-0 rounded-full text-muted hover:bg-mist"
+                    className="mr-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted hover:bg-mist"
                   >
-                    ⋯
+                    <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
               )}

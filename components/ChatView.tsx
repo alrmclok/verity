@@ -12,6 +12,7 @@ import PendingFacts from "./PendingFacts";
 import ReplyBody from "./ReplyBody";
 import UserAvatar from "./UserAvatar";
 import VerityFace from "./VerityFace";
+import { ArrowDown, ArrowUp, Copy, RotateCcw, Square } from "lucide-react";
 
 // Desktop = a mouse/trackpad. On phones Enter stays a line break and the box is never auto-focused
 // (that would pop the keyboard up on its own).
@@ -183,9 +184,10 @@ export default function ChatView({ chatId }: { chatId: string }) {
                               retryLast(chatId);
                               if (isDesktop()) area.current?.focus();
                             }}
-                            className="mt-2 rounded-full bg-sun px-4 py-1.5 text-sm font-semibold hover:bg-sun-deep"
+                            className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-sun px-4 py-1.5 text-sm font-semibold hover:bg-sun-deep"
                           >
-                            Try again
+                            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Try again</span>
                           </button>
                         )}
                       </div>
@@ -196,9 +198,10 @@ export default function ChatView({ chatId }: { chatId: string }) {
                           <button
                             onClick={() => copy(stripImageTags(m.text))}
                             aria-label="Copy reply"
-                            className="h-8 rounded-full px-3 text-xs font-semibold text-muted hover:bg-mist"
+                            className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-muted hover:bg-mist"
                           >
-                            Copy
+                            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Copy</span>
                           </button>
                         </div>
                       </>
@@ -215,11 +218,13 @@ export default function ChatView({ chatId }: { chatId: string }) {
           <button
             onClick={jumpToLatest}
             aria-label="Jump to latest message"
-            className="absolute bottom-3 left-1/2 h-11 -translate-x-1/2 rounded-full border border-line bg-snow px-4 text-sm font-semibold shadow-md hover:bg-mist"
+            className="absolute bottom-3 left-1/2 inline-flex h-11 -translate-x-1/2 items-center gap-1.5 rounded-full border border-line bg-snow px-4 text-sm font-semibold shadow-md hover:bg-mist"
           >
-            ↓ Latest
+            <ArrowDown className="h-4 w-4" aria-hidden="true" />
+            <span>Latest</span>
           </button>
         )}
+
       </div>
 
       <div className="border-t border-line bg-snow px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 md:px-6">
@@ -247,17 +252,19 @@ export default function ChatView({ chatId }: { chatId: string }) {
             {streaming ? (
               <button
                 onClick={() => stopStreaming(chatId)}
-                className="h-11 shrink-0 rounded-full border border-ink px-5 font-semibold"
+                className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-ink px-5 font-semibold"
               >
-                Stop
+                <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                <span>Stop</span>
               </button>
             ) : (
               <button
                 onClick={() => submit()}
                 disabled={!input.trim()}
-                className="h-11 shrink-0 rounded-full bg-sun px-5 font-semibold enabled:hover:bg-sun-deep disabled:opacity-40"
+                className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-sun px-5 font-semibold enabled:hover:bg-sun-deep disabled:opacity-40"
               >
-                Send
+                <ArrowUp className="h-4 w-4" aria-hidden="true" />
+                <span>Send</span>
               </button>
             )}
           </div>

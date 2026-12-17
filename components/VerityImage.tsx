@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { CHAT_IMAGE_BY_ID } from "@/config/verityImages";
 import VerityFace from "./VerityFace";
+import { X } from "lucide-react";
 
 /** One of Verity's premade pictures inside a reply. Tap to enlarge. Missing file: the SVG face + caption. */
 export default function VerityImage({ id }: { id: string }) {
@@ -52,9 +53,9 @@ export default function VerityImage({ id }: { id: string }) {
           <img src={img.file} alt={img.alt} className="max-h-full max-w-full rounded-xl object-contain" />
           <button
             aria-label="Close picture"
-            className="absolute right-3 top-[calc(0.75rem+env(safe-area-inset-top))] h-11 w-11 rounded-full bg-snow text-xl"
+            className="absolute right-3 top-[calc(0.75rem+env(safe-area-inset-top))] inline-flex h-11 w-11 items-center justify-center rounded-full bg-snow"
           >
-            ✕
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
       )}

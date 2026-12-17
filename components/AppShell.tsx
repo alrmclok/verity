@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ArrowLeft, Menu } from "lucide-react";
 import { chatIdFromPath } from "@/lib/chatPath";
 import Sidebar from "./Sidebar";
 import BackupReminder from "./BackupReminder";
@@ -32,8 +33,12 @@ export default function AppShell({
     return (
       <div className="flex h-dvh flex-col">
         <header className="flex items-center gap-3 border-b border-line bg-snow px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
-          <Link href="/" className="rounded-full px-3 py-2 font-semibold hover:bg-mist">
-            ← Back to chat
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 font-semibold hover:bg-mist"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>Back to chat</span>
           </Link>
         </header>
         <main className="calm-scroll flex-1 overflow-y-auto">{children}</main>
@@ -67,9 +72,9 @@ export default function AppShell({
           <button
             aria-label="Open chats"
             onClick={() => setOpen(true)}
-            className="h-11 w-11 rounded-full text-xl hover:bg-mist"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-mist"
           >
-            ☰
+            <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
           <VerityFace size={26} />
           <span className="font-bold">Verity</span>

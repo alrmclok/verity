@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Monitor, Moon, Sun } from "lucide-react";
 import { getTheme, setTheme, THEME_EVENT, type Theme } from "@/lib/theme";
 
 function useTheme() {
@@ -51,15 +52,16 @@ export function ThemeSwitch() {
 export function ThemeQuickButton() {
   const theme = useTheme();
   const next: Theme = theme === "light" ? "dark" : theme === "dark" ? "system" : "light";
-  const icon = theme === "light" ? "☀️" : theme === "dark" ? "🌙" : "🖥️";
+  const Icon = theme === "light" ? Sun : theme === "dark" ? Moon : Monitor;
+
   return (
     <button
       onClick={() => setTheme(next)}
       aria-label={`Theme: ${theme}. Switch to ${next}.`}
       title={`Theme: ${theme}`}
-      className="h-10 w-10 rounded-full border border-line hover:bg-mist"
+      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line hover:bg-mist"
     >
-      {icon}
+      <Icon className="h-4 w-4" aria-hidden="true" />
     </button>
   );
 }

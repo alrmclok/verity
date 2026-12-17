@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { useLiveQuery } from "dexie-react-hooks";
+import { RotateCw } from "lucide-react";
 import { chatIdFromPath } from "@/lib/chatPath";
 import { db } from "@/lib/db";
 import { regenerateLast } from "@/lib/stream";
@@ -48,9 +49,10 @@ export default function ReplyExtras({ text, messageId }: { text: string; message
         <button
           type="button"
           onClick={() => void regenerateLast(info.chatId)}
-          className="min-h-11 rounded-full px-3 text-sm font-semibold text-muted hover:bg-mist"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-muted hover:bg-mist"
         >
-          ↻ Regenerate
+          <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Regenerate</span>
         </button>
       </div>
       {open && n > 0 && (
