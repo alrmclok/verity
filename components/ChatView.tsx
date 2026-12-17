@@ -12,6 +12,7 @@ import PendingFacts from "./PendingFacts";
 import ReplyBody from "./ReplyBody";
 import UserAvatar from "./UserAvatar";
 import VerityFace from "./VerityFace";
+import ReplyExtras from "./ReplyExtras";
 import { ArrowDown, ArrowUp, Copy, RotateCcw, Square } from "lucide-react";
 
 // Desktop = a mouse/trackpad. On phones Enter stays a line break and the box is never auto-focused
@@ -194,7 +195,8 @@ export default function ChatView({ chatId }: { chatId: string }) {
                     ) : (
                       <>
                         <ReplyBody text={m.text} streaming={m.status === "streaming"} />
-                        <div className="mt-1 flex justify-end">
+                      <div className="mt-1 flex flex-wrap items-center justify-end gap-1">
+                        <ReplyExtras text={m.text} messageId={m.id}>
                           <button
                             onClick={() => copy(stripImageTags(m.text))}
                             aria-label="Copy reply"
@@ -203,7 +205,8 @@ export default function ChatView({ chatId }: { chatId: string }) {
                             <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Copy</span>
                           </button>
-                        </div>
+                        </ReplyExtras>
+                      </div>
                       </>
                     )}
                   </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { useLiveQuery } from "dexie-react-hooks";
 import { RotateCw } from "lucide-react";
@@ -8,12 +8,15 @@ import { chatIdFromPath } from "@/lib/chatPath";
 import { db } from "@/lib/db";
 import { regenerateLast } from "@/lib/stream";
 
-/**
- * Under a finished reply (v1.0): the "remembered: N facts" chip and the Regenerate button.
- * Only the newest message of a chat gets them, and only when it is a finished Verity reply.
- * With `messageId` the match is exact; without it the newest reply of the open chat is matched by its text.
- */
-export default function ReplyExtras({ text, messageId }: { text: string; messageId?: string }) {
+export default function ReplyExtras({
+  text,
+  messageId,
+  children,
+}: {
+  text: string;
+  messageId?: string;
+  children?: ReactNode;
+}) {
   const urlChatId = chatIdFromPath(usePathname());
   const [open, setOpen] = useState(false);
 
@@ -30,38 +33,38 @@ export default function ReplyExtras({ text, messageId }: { text: string; message
     return { chatId, used: newest.usedFacts ?? [] };
   }, [messageId, urlChatId, text]);
 
-  if (!info) return null;
-  const n = info.used.length;
+  const n = info?.used.length ?? 0;
 
   return (
-    <div className="-mt-1">
-      <div className="flex flex-wrap items-center gap-1">
-        {n > 0 && (
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            aria-expanded={open}
-            className="min-h-11 rounded-full px-3 text-sm text-muted hover:bg-mist"
-          >
-            remembered: {n} {n === 1 ? "fact" : "facts"}
-          </button>
-        )}
+    <>
+      {info && n > 0 && (
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          className="inline-flex h-8 items-center rounded-full px-3 text-xs font-semibold text-muted hover:bg-mist"
+        >
+          remembered: {n} {n === 1 ? "fact" : "facts"}
+        </button>
+      )}
+      {info && (
         <button
           type="button"
           onClick={() => void regenerateLast(info.chatId)}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-muted hover:bg-mist"
+          className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-muted hover:bg-mist"
         >
           <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Regenerate</span>
         </button>
-      </div>
-      {open && n > 0 && (
-        <ul className="mt-1 list-disc space-y-1 rounded-xl bg-mist py-2 pl-7 pr-3 text-sm">
+      )}
+      {children}
+      {info && open && n > 0 && (
+        <ul className="mt-1 w-full list-disc space-y-1 rounded-xl bg-mist py-2 pl-7 pr-3 text-xs">
           {info.used.map((f, i) => (
             <li key={i}>{f}</li>
           ))}
         </ul>
       )}
-    </div>
+    </>
   );
 }
