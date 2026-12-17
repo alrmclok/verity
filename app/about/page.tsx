@@ -1,12 +1,12 @@
 import AppShell from "@/components/AppShell";
 
-export const metadata = { title: "About · Verity Chat" };
+export const metadata = { title: "About · Verity" };
 
 export default function About() {
   return (
     <AppShell sidebar={false}>
       <article className="mx-auto max-w-xl space-y-4 px-5 py-8 leading-relaxed">
-        <h1 className="text-2xl font-bold">About Verity Chat</h1>
+        <h1 className="text-2xl font-bold">About Verity</h1>
         <p>
           A joke chat app where you talk to Verity, a yellow smiley helper friend. It is an unofficial fan
           parody and has no connection to ThatMob.

@@ -5,7 +5,7 @@ import ProfileSection from "@/components/settings/ProfileSection";
 import AppearanceSection from "@/components/settings/AppearanceSection";
 import DataSection from "@/components/settings/DataSection";
 
-export const metadata: Metadata = { title: "Settings · Verity Chat" };
+export const metadata: Metadata = { title: "Settings · Verity" };
 
 export default function SettingsPage() {
   return (

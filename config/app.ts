@@ -1,6 +1,6 @@
 // One place for every tunable number. Change here, nothing else.
 export const APP = {
-  name: "Verity Chat",
+  name: "Verity",
   /** Last N messages sent to Gemini per request. */
   historyLimit: 20,
   /** Max characters per user message. */

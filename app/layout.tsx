@@ -3,7 +3,7 @@ import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Verity Chat",
+  title: "Verity",
   description: "A joke fan-made chat app with Verity. Unofficial fan parody.",
 };
 
