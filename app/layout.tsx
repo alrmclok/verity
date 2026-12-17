@@ -5,7 +5,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Verity",
-  description: "A joke fan-made chat app with Verity. Unofficial fan parody.",
+  description: "chat with verity and making out with him if you want",
   applicationName: "Verity Chat",
   appleWebApp: { capable: true, title: "Verity", statusBarStyle: "default" },
   icons: { apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }] },
