@@ -4,7 +4,7 @@ import PwaRegister from "@/components/PwaRegister";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Verity Chat",
+  title: "Verity",
   description: "A joke fan-made chat app with Verity. Unofficial fan parody.",
   applicationName: "Verity Chat",
   appleWebApp: { capable: true, title: "Verity", statusBarStyle: "default" },
@@ -15,7 +15,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#ffd21f",
+  themeColor: "#f2cc05",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
