@@ -35,7 +35,6 @@ export default function SettingsView() {
   const [wipe, setWipe] = useState(false);
 
   const total = memories?.length ?? 0;
-  const enabled = memories?.filter((m) => m.enabled === 1).length ?? 0;
 
   function sourceOf(sourceChatId?: string): string | null {
     if (!sourceChatId) return "added by you";
@@ -61,8 +60,10 @@ export default function SettingsView() {
         <p className="font-semibold">Privacy</p>
         <p className="mt-1 text-sm">
           Your memories are stored only in this browser. No database anywhere keeps them, and they are included
-          in your backup file. To help Verity answer, up to {APP.maxVaultFacts} of your newest turned-on facts are
-          sent to the AI together with each message, and each message is checked there for new facts.
+          in your backup file. To help Verity answer, each message goes to the AI together with a few of your
+          turned-on facts: up to {VAULT.alwaysAbout} facts about you, plus up to {VAULT.maxRelevant} that match what
+          you are talking about (they show as &quot;remembered&quot; under his reply). Each message is also checked
+          there for new facts.
           So please don&apos;t put passwords, IDs, health or money details into chats or memories.
         </p>
       </section>
@@ -147,13 +148,6 @@ export default function SettingsView() {
             Tidy up
           </button>
         </div>
-
-        {enabled > APP.maxVaultFacts && (
-          <p className="text-sm text-muted">
-            Only the newest {APP.maxVaultFacts} turned-on facts are sent to Verity. Turn off or delete older ones to
-            make room.
-          </p>
-        )}
 
         {tidy && <TidyUp onClose={() => setTidy(false)} />}
 

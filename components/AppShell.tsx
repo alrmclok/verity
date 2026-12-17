@@ -2,11 +2,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { chatIdFromPath } from "@/lib/chatPath";
 import Sidebar from "./Sidebar";
 import BackupReminder from "./BackupReminder";
 import VerityFace from "./VerityFace";
 import ToastHost from "./ToastHost";
 import Shortcuts from "./Shortcuts";
+import ExportChatButton from "./ExportChatButton";
+import InstallPrompt from "./InstallPrompt";
 
 /**
  * The page frame. Pages choose whether they want the sidebar:
@@ -21,6 +25,8 @@ export default function AppShell({
   sidebar?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  // v1.0: on /chat/<id> the Export button knows which chat it belongs to.
+  const chatId = chatIdFromPath(usePathname());
 
   if (!sidebar) {
     return (
@@ -67,11 +73,24 @@ export default function AppShell({
           </button>
           <VerityFace size={26} />
           <span className="font-bold">Verity</span>
+          {chatId && (
+            <div className="ml-auto">
+              <ExportChatButton chatId={chatId} />
+            </div>
+          )}
         </header>
-        <main className="min-h-0 flex-1">{children}</main>
+        <main className="relative min-h-0 flex-1">
+          {children}
+          {chatId && (
+            <div className="absolute right-5 top-3 z-10 hidden md:block">
+              <ExportChatButton chatId={chatId} />
+            </div>
+          )}
+        </main>
       </div>
 
       <BackupReminder />
+      <InstallPrompt />
       <ToastHost />
       <Shortcuts />
     </div>

@@ -15,6 +15,8 @@ export type Message = {
   text: string;
   createdAt: number;
   status: "done" | "streaming" | "error";
+  /** v1.0: vault facts picked because they matched this reply's topic (the "remembered" chip). Not indexed, no migration. */
+  usedFacts?: string[];
 };
 
 // Created now so v0.2 (memory vault) needs no migration.

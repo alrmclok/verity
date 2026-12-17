@@ -6,7 +6,7 @@ const BACKUP_SETTING_KEYS = ["avatar", "profileName"];
 export async function exportBackup() {
   const data = {
     app: "verity-chat",
-    version: 2,
+    version: 3, // v3 (v1.0): a message may carry usedFacts. Older files still import.
     exportedAt: new Date().toISOString(),
     chats: await db.chats.toArray(),
     messages: await db.messages.toArray(),

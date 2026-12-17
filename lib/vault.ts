@@ -3,6 +3,7 @@ import { APP, VAULT } from "@/config/app";
 import { db, getSetting, setSetting, type Memory } from "./db";
 import { cleanCategory, cleanFact, similar, type NewFact } from "./facts";
 import { newId } from "./id";
+import { pickFacts, type VaultPick } from "./relevance";
 
 export type { NewFact };
 export type LearnMode = "auto" | "ask" | "off";
@@ -27,6 +28,16 @@ export async function getVaultForRequest(): Promise<string[]> {
     .sort((a, b) => b.createdAt - a.createdAt)
     .slice(0, APP.maxVaultFacts)
     .map((m) => m.fact.slice(0, APP.maxVaultFactChars));
+}
+
+/**
+ * v1.0: what goes with ONE message. A few "about you" facts always go along (name, where you live...),
+ * plus the facts that match what your last messages talk about. `used` is only the matched part:
+ * it is saved on the reply and shown as the "remembered" chip.
+ */
+export async function getVaultForReply(recentUserTexts: string[]): Promise<VaultPick> {
+  const on = await db.memories.where("enabled").equals(1).toArray();
+  return pickFacts(on, recentUserTexts);
 }
 
 // ---------- add / edit / remove ----------

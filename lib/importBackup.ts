@@ -1,4 +1,4 @@
-import { IMPORT } from "@/config/app";
+import { APP, IMPORT } from "@/config/app";
 import { db, type Chat, type Memory, type Message } from "./db";
 import { isValidAvatarDataUrl } from "./avatar";
 import { newId } from "./id";
@@ -53,6 +53,10 @@ export async function parseBackupFile(file: File): Promise<ParsedBackup> {
   const messages: Message[] = [];
   for (const m of arr("messages")) {
     if (isObj(m) && str(m.id) && str(m.chatId) && (m.role === "user" || m.role === "model") && str(m.text)) {
+      // v1.0: the "remembered" chip facts. Anything that is not a short list of strings is dropped.
+      const usedFacts = Array.isArray(m.usedFacts)
+        ? (m.usedFacts as unknown[]).filter(str).slice(0, 20).map((s) => s.slice(0, APP.maxVaultFactChars))
+        : [];
       messages.push({
         id: m.id,
         chatId: m.chatId,
@@ -60,6 +64,7 @@ export async function parseBackupFile(file: File): Promise<ParsedBackup> {
         text: m.text,
         createdAt: num(m.createdAt) ? m.createdAt : Date.now(),
         status: m.status === "error" ? "error" : "done", // nothing imported is still "streaming"
+        ...(usedFacts.length ? { usedFacts } : {}),
       });
     } else skipped++;
   }
